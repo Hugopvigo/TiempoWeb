@@ -1,14 +1,11 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import { ChevronDown, MapPin } from "lucide-react";
 import { CitySelector } from "@/components/city";
 import { useCities } from "@/hooks/useCities";
 import { BottomNavBar } from "./BottomNavBar";
 import { LogoMark } from "./LogoMark";
-
-/** Permite que cualquier vista abra el selector de ciudades (p. ej. la cabecera móvil). */
-export const CitySelectorContext = createContext<() => void>(() => {});
-export const useOpenCitySelector = () => useContext(CitySelectorContext);
+import { CitySelectorContext } from "./citySelectorContext";
 
 const sections = [
   { to: "/", label: "Hoy" },
@@ -78,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="px-4 pb-24 pt-3 md:pb-4"
         style={{ textAlign: "center", fontSize: 12, lineHeight: 1.5, color: "var(--muted)" }}
       >
-        Desarrollado por Hugo Perez-Vigo · Datos de AEMET
+        Desarrollado por Hugo Perez-Vigo · Datos de Open-Meteo y AEMET
       </footer>
 
       <div className="fixed inset-x-0 bottom-0 z-50 md:hidden"><BottomNavBar /></div>
