@@ -65,13 +65,13 @@ export function AirQualityCard({ data }: AirQualityCardProps) {
           {expanded && (
             <div className="mt-2 grid grid-cols-2 gap-2">
               {data.current.grassPollen != null && (
-                <MetricRow icon={Flower2} iconColor="text-green-500 dark:text-green-400" label="Polen hierba" value={`${data.current.grassPollen}`} />
+                <MetricRow icon={Flower2} iconColor="text-green-500 dark:text-green-400" label="Polen hierba" value={`${Math.round(data.current.grassPollen)} gr/m³`} />
               )}
               {data.current.olivePollen != null && (
-                <MetricRow icon={Flower2} iconColor="text-lime-500 dark:text-lime-400" label="Polen olivo" value={`${data.current.olivePollen}`} />
+                <MetricRow icon={Flower2} iconColor="text-lime-500 dark:text-lime-400" label="Polen olivo" value={`${Math.round(data.current.olivePollen)} gr/m³`} />
               )}
               {data.current.birchPollen != null && (
-                <MetricRow icon={Flower2} iconColor="text-emerald-500 dark:text-emerald-400" label="Polen abedul" value={`${data.current.birchPollen}`} />
+                <MetricRow icon={Flower2} iconColor="text-emerald-500 dark:text-emerald-400" label="Polen abedul" value={`${Math.round(data.current.birchPollen)} gr/m³`} />
               )}
             </div>
           )}

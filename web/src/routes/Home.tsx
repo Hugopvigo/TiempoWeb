@@ -74,7 +74,7 @@ export default function Home() {
                   <CurrentWeather
                     current={weather.current}
                     today={weather.daily[0]}
-                    headline={buildHeadline(weather)}
+                    headline={buildHeadline(weather, settings.temperatureUnit)}
                     temperatureUnit={settings.temperatureUnit}
                     iconStyle={settings.iconStyle}
                   />
@@ -148,7 +148,7 @@ export default function Home() {
 }
 
 /** Titular en lenguaje natural, calculado a partir de la previsión real. */
-function buildHeadline(weather: WeatherData): string {
+function buildHeadline(weather: WeatherData, temperatureUnit: "celsius" | "fahrenheit"): string {
   const hours = weather.hourly.slice(0, 24);
   const rain = hours.filter((h) => h.precipitation > 0.1);
   if (rain.length > 0) {
@@ -161,7 +161,7 @@ function buildHeadline(weather: WeatherData): string {
   if (weather.current.condition === "storm") return "Tormenta. Mejora a lo largo del día.";
   const desc = conditionToDescription[weather.current.condition];
   const tomorrow = weather.daily[1];
-  const next = tomorrow ? ` Mañana, máxima de ${formatTemperature(tomorrow.tempMax, "celsius")}.` : "";
+  const next = tomorrow ? ` Mañana, máxima de ${formatTemperature(tomorrow.tempMax, temperatureUnit)}.` : "";
   return `${desc.charAt(0).toUpperCase()}${desc.slice(1)}.${next}`;
 }
 
