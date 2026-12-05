@@ -21,31 +21,50 @@ const KNOWN_INLAND_CITIES = new Set([
   "palencia", "zamora", "ávila", "avila", "segovia", "soria",
 ]);
 
+function normCityName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();
+}
+
 export function isCoastalCity(city: City): boolean {
   if (city.isCoastal != null) return city.isCoastal;
 
-  const nameLower = city.name.toLowerCase();
-  for (const known of KNOWN_COASTAL_CITIES) {
-    if (nameLower.includes(known)) return true;
-  }
-  for (const known of KNOWN_INLAND_CITIES) {
-    if (nameLower.includes(known)) return false;
-  }
+  const nameNorm = normCityName(city.name);
+  if (KNOWN_COASTAL_CITIES.has(nameNorm)) return true;
+  if (KNOWN_INLAND_CITIES.has(nameNorm)) return false;
 
   const distToCoast = distanceToNearestCoast(city.lat, city.lon);
   return distToCoast < 25;
 }
 
 function distanceToNearestCoast(lat: number, lon: number): number {
-  const coastlinePoints = [
-    [43.4, -8.0], [43.3, -2.0], [43.1, -2.5], [42.5, -2.7],
-    [42.0, -3.0], [41.4, -2.5], [40.5, -1.0], [39.5, -0.3],
-    [38.8, 0.0], [38.0, -1.0], [37.5, -1.3], [36.8, -2.5],
-    [36.5, -5.0], [36.2, -6.0], [37.0, -7.5], [37.5, -8.0],
-    [38.5, -9.0], [39.5, -9.0], [40.5, -8.8], [41.5, -8.8],
-    [42.5, -8.9], [43.3, -8.5], [43.4, -8.0],
-    [28.5, -16.0], [28.1, -15.5], [27.8, -15.5],
-    [28.5, -16.5], [39.0, 1.5], [39.5, 2.8], [40.0, 3.5],
+  const coastlinePoints: [number, number][] = [
+    // Cantábrico y País Vasco
+    [43.36, -1.79], [43.32, -1.98], [43.35, -3.01], [43.46, -3.81],
+    [43.42, -4.75], [43.54, -5.66], [43.55, -6.54], [43.54, -7.04],
+    // Galicia
+    [43.73, -7.87], [43.37, -8.40], [42.91, -9.26], [42.43, -8.64], [42.24, -8.72],
+    // Portugal atlántico
+    [41.15, -8.68], [40.20, -8.87], [38.71, -9.14], [37.02, -8.99], [37.02, -7.93],
+    // Golfo de Cádiz y Estrecho
+    [37.26, -6.95], [36.53, -6.29], [36.01, -5.60], [36.14, -5.45],
+    // Costa del Sol, Almería, Murcia
+    [36.51, -4.88], [36.72, -4.42], [36.75, -3.52], [36.84, -2.46],
+    [37.00, -1.90], [37.60, -0.98], [37.82, -0.78],
+    // Comunidad Valenciana y Cataluña (longitudes positivas al este de 0°)
+    [38.35, -0.48], [38.54, -0.13], [38.84, 0.11], [39.47, -0.33],
+    [39.98, 0.01], [40.47, 0.47], [41.12, 1.25], [41.38, 2.18],
+    [41.72, 2.93], [42.26, 3.18],
+    // Baleares
+    [38.91, 1.43], [39.57, 2.65], [39.85, 3.13], [39.95, 4.10],
+    // Canarias
+    [28.96, -13.55], [28.50, -13.86], [28.12, -15.43], [27.76, -15.58],
+    [28.47, -16.25], [28.05, -16.71], [28.68, -17.76], [28.09, -17.11], [27.81, -17.91],
+    // Ceuta y Melilla
+    [35.89, -5.32], [35.29, -2.94],
   ];
 
   let minDist = Infinity;

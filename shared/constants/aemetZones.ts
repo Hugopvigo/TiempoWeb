@@ -235,7 +235,7 @@ const CITY_KEYWORD_ZONES: Record<string, string[]> = {
   "mahón": ["Menorca"],
   "maó": ["Menorca"],
   "ciutadella": ["Menorca"],
-  "inca": ["Menorca"],
+  "inca": ["Interior de Mallorca"],
   // Canarias: la provincia es la comunidad entera, así que se acota por isla
   "las palmas de gran canaria": ["Norte de Gran Canaria", "Cumbres de Gran Canaria", "Este, sur y oeste de Gran Canaria"],
   "arrecife": ["Lanzarote"],
