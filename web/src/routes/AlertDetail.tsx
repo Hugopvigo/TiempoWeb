@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { MapPin } from "lucide-react";
+import { MapPin, ArrowLeft } from "lucide-react";
 import { useCities } from "@/hooks/useCities";
 import { useWeather } from "@/hooks/useWeather";
 import { useMergedAlerts } from "@/hooks/useAlerts";
+import { useMutedAlertsStore } from "@/stores/cityStore";
 import { DynamicBackground } from "@/components/theme";
 import { useTheme } from "@/hooks/useTheme";
 import { alertBackground, alertColors, alertSeverityLabel } from "@shared/constants/theme";
-import { ArrowLeft } from "lucide-react";
 
 export default function AlertDetail() {
   const { id } = useParams<{ id: string }>();
@@ -16,7 +15,8 @@ export default function AlertDetail() {
   const { isDark } = useTheme();
   const { data: weather } = useWeather(activeCity.lat, activeCity.lon, activeCity.name);
   const alerts = useMergedAlerts(weather, activeCity);
-  const [muted, setMuted] = useState(false);
+  const mutedIds = useMutedAlertsStore((s) => s.mutedIds);
+  const toggleMute = useMutedAlertsStore((s) => s.toggleMute);
 
   const alert = alerts.find((a) => a.id === id);
 
@@ -27,7 +27,7 @@ export default function AlertDetail() {
           <div className="flex-1 overflow-y-auto">
             <div className="mx-auto max-w-lg">
               <button onClick={() => navigate(-1)} style={backStyle}>
-                <ArrowLeft size={20} /> Vigo
+                <ArrowLeft size={20} /> {activeCity.name}
               </button>
               <p className="ds-muted">Alerta no encontrada.</p>
             </div>
@@ -36,6 +36,8 @@ export default function AlertDetail() {
       </DynamicBackground>
     );
   }
+
+  const muted = mutedIds.includes(alert.id);
 
   const color = alertColors[alert.severity];
   const sev = alertSeverityLabel[alert.severity];
@@ -103,9 +105,21 @@ export default function AlertDetail() {
                 <p style={{ margin: 0, fontSize: 15, lineHeight: 1.4 }}>{alert.detail ?? alert.description}</p>
                 {alert.type === "rain" && (
                   <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 6, fontSize: 12 }}>
-                    <Threshold bg="#FFF4B8" label="Amarillo" value="15 mm/h" />
-                    <Threshold bg={alertColors.orange} label={`${sev}, este aviso`} value="30 mm/h" />
-                    <Threshold bg="#FFD9D6" label="Rojo" value="60 mm/h" />
+                    <Threshold
+                      bg={alert.severity === "yellow" ? alertColors.yellow : "#FFF4B8"}
+                      label={alert.severity === "yellow" ? "Amarillo, este aviso" : "Amarillo"}
+                      value="15 mm/h"
+                    />
+                    <Threshold
+                      bg={alert.severity === "orange" ? alertColors.orange : "#FFE2B8"}
+                      label={alert.severity === "orange" ? "Naranja, este aviso" : "Naranja"}
+                      value="30 mm/h"
+                    />
+                    <Threshold
+                      bg={alert.severity === "red" ? alertColors.red : "#FFD9D6"}
+                      label={alert.severity === "red" ? "Rojo, este aviso" : "Rojo"}
+                      value="60 mm/h"
+                    />
                   </div>
                 )}
               </section>
@@ -120,10 +134,10 @@ export default function AlertDetail() {
                   </a>
                 </div>
                 <button
-                  onClick={() => setMuted(true)}
+                  onClick={() => toggleMute(alert.id)}
                   style={{ minHeight: 44, padding: "0 16px", borderRadius: 22, background: "var(--ink)", color: "var(--surface)", fontSize: 14, fontWeight: 600, whiteSpace: "nowrap" }}
                 >
-                  {muted ? "Aviso silenciado" : "Silenciar este aviso"}
+                  {muted ? "Reactivar este aviso" : "Silenciar este aviso"}
                 </button>
               </div>
           </main>
@@ -177,13 +191,23 @@ function ZoneMap({ polygons, point, color, cityName }: { polygons?: [number, num
   );
 }
 
+function todayBoundsMs(): [number, number] {
+  const now = new Date();
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0).getTime();
+  return [start, start + 24 * 3600000];
+}
+
 function leftPct(iso: string): number {
-  const h = new Date(iso).getHours() + new Date(iso).getMinutes() / 60;
-  return Math.min(100, Math.max(0, (h / 24) * 100));
+  const [dayStart, dayEnd] = todayBoundsMs();
+  const t = Math.min(dayEnd, Math.max(dayStart, new Date(iso).getTime()));
+  return ((t - dayStart) / (dayEnd - dayStart)) * 100;
 }
 
 function widthPct(start: string, end: string): number {
-  return Math.max(0, leftPct(end) - leftPct(start));
+  const [dayStart, dayEnd] = todayBoundsMs();
+  const s = Math.min(dayEnd, Math.max(dayStart, new Date(start).getTime()));
+  const e = Math.min(dayEnd, Math.max(dayStart, new Date(end).getTime()));
+  return Math.max(0, ((e - s) / (dayEnd - dayStart)) * 100);
 }
 
 function nowPct(): number {

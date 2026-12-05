@@ -1,5 +1,6 @@
 import type { WeatherAlert } from "@shared/types/weather";
 import { alertBackground, alertSeverityLabel } from "@shared/constants/theme";
+import { useMutedAlertsStore } from "@/stores/cityStore";
 import { AlertTriangle } from "lucide-react";
 import { useNavigate } from "react-router";
 
@@ -10,16 +11,19 @@ interface AlertBannerProps {
 /** Avisos destacados: color por severidad, titular grande y acceso al detalle. */
 export function AlertBanner({ alerts }: AlertBannerProps) {
   const navigate = useNavigate();
-  if (alerts.length === 0) return null;
+  const mutedIds = useMutedAlertsStore((s) => s.mutedIds);
+  const visible = alerts.filter((a) => !mutedIds.includes(a.id));
+  if (visible.length === 0) return null;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      {alerts.map((alert) => {
+      {visible.map((alert) => {
         const bg = alertBackground[alert.severity];
-        const sev = alertSeverityLabel[alert.severity].toLowerCase();
+        const sev = alertSeverityLabel[alert.severity];
+        const fem = sev === "Amarillo" ? "amarilla" : sev === "Rojo" ? "roja" : sev.toLowerCase();
         const origin = alert.source === "local"
-          ? `Previsión ${sev}`
-          : `Aviso ${sev} de AEMET`;
+          ? `Previsión ${fem}`
+          : `Aviso ${sev.toLowerCase()} de AEMET`;
         const zone = alert.zone ? ` en ${alert.zone}` : "";
         return (
           <button

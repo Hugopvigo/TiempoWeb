@@ -120,3 +120,24 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ settings: updated });
   },
 }));
+
+const savedMutedAlerts = storage.get("mutedAlerts");
+
+interface MutedAlertsState {
+  mutedIds: string[];
+  toggleMute: (id: string) => void;
+}
+
+export const useMutedAlertsStore = create<MutedAlertsState>((set, get) => ({
+  mutedIds: safeParse<string[]>(savedMutedAlerts, []),
+
+  toggleMute: (id) => {
+    const { mutedIds } = get();
+    const exists = mutedIds.includes(id);
+    const updated = exists
+      ? mutedIds.filter((x) => x !== id)
+      : [...mutedIds.slice(-49), id];
+    storage.set("mutedAlerts", JSON.stringify(updated));
+    set({ mutedIds: updated });
+  },
+}));
