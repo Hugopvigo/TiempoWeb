@@ -50,7 +50,7 @@ export default function AlertDetail() {
                 <ArrowLeft size={20} /> {activeCity.name}
               </button>
               <span style={{ fontSize: 14, fontWeight: 600, color: "#12222B" }}>
-                {levelLabel(alert.source, sev)} · riesgo importante
+                {levelLabel(alert.source, sev)} · {riskLabel(alert.severity)}
               </span>
               <h1 className="ds-display" style={{ margin: 0, fontSize: 36, lineHeight: 1.05, fontWeight: 700, color: "#12222B" }}>
                 {alert.title}
@@ -232,4 +232,10 @@ function levelLabel(source: string | undefined, severity: string): string {
     return `Previsión ${fem}`;
   }
   return `Aviso ${severity.toLowerCase()}`;
+}
+
+function riskLabel(severity: "yellow" | "orange" | "red"): string {
+  if (severity === "red") return "riesgo extremo";
+  if (severity === "orange") return "riesgo importante";
+  return "riesgo";
 }

@@ -16,6 +16,7 @@ export const UMBRAL = {
   lluvia1h: [15, 30, 60] as Thresholds,        // mm en 1 h
   lluvia12h: [40, 80, 120] as Thresholds,      // mm en 12 h
   nieve24h: [2, 5, 20] as Thresholds,          // cm en 24 h
+  niebla: 200,                                 // m, visibilidad (amarillo Meteoalerta)
 };
 
 function levelAbove(value: number, [y, o, r]: Thresholds): Severity | null {
@@ -80,7 +81,10 @@ export function generateAlerts(weather: WeatherData): WeatherAlert[] {
     push("storm", "yellow", "Tormentas previstas en las próximas horas");
   }
 
-  if (weather.current.condition === "fog" || weather.current.visibility < 1000) {
+  // Niebla: Meteoalerta fija el aviso amarillo en visibilidad ≤ 200 m. No basta
+  // con condition === "fog", porque Open-Meteo puede devolver código WMO 45/48
+  // con visibilidad de varios kilómetros.
+  if (Number.isFinite(weather.current.visibility) && weather.current.visibility <= UMBRAL.niebla) {
     push("fog", "yellow", `Visibilidad de ${Math.round(weather.current.visibility)} m`);
   }
 
