@@ -33,45 +33,58 @@ export function calculateMoonPhase(date: Date): LunarCalcResult {
   };
 }
 
+const RAD = Math.PI / 180;
+const OBLIQUITY = RAD * 23.4397;
+const MOON_HORIZON = RAD * 0.133;
+
+function moonAltitude(dateMs: number, lat: number, lon: number): number {
+  const d = dateMs / 86400000 - 10957.5;
+  const L = RAD * (218.316 + 13.176396 * d);
+  const M = RAD * (134.963 + 13.064993 * d);
+  const F = RAD * (93.272 + 13.229350 * d);
+
+  const l = L + RAD * 6.289 * Math.sin(M);
+  const b = RAD * 5.128 * Math.sin(F);
+
+  const ra = Math.atan2(
+    Math.sin(l) * Math.cos(OBLIQUITY) - Math.tan(b) * Math.sin(OBLIQUITY),
+    Math.cos(l),
+  );
+  const dec = Math.asin(
+    Math.sin(b) * Math.cos(OBLIQUITY) + Math.cos(b) * Math.sin(OBLIQUITY) * Math.sin(l),
+  );
+
+  const phi = RAD * lat;
+  const H = RAD * (280.16 + 360.9856235 * d + lon) - ra;
+  return Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+}
+
 export function calculateMoonTimes(
   date: Date,
   lat: number,
-  lon: number
+  lon: number,
 ): { moonrise?: string; moonset?: string } {
-  const rad = Math.PI / 180;
-
-  const day = date.getDate();
-  const month = date.getMonth() + 1;
-  const year = date.getFullYear();
-
-  const N = Math.floor(12.37 * (year - 2000) + ((month - 1) + day / 30.4) * 0.78);
-  const theta0 = 218.3164 + 13.176396 * N;
-  const alpha0 = 83.353 + 0.8833 * N;
-  const thetaM = theta0 - alpha0;
-
-  const sinDec = Math.sin(rad * thetaM) * 0.39779;
-  const cosDec = Math.sqrt(1 - sinDec * sinDec);
-  
-
-  const cosH = (Math.sin(rad * -0.8333) - Math.sin(rad * lat) * sinDec) /
-    (Math.cos(rad * lat) * cosDec);
-
-  if (Math.abs(cosH) > 1) return {};
-
-  const H0 = Math.acos(cosH) / rad;
-  const T0 = (day + (lon / 360)) % 1;
-  const transit = (T0 + H0 / 360) % 1;
-  const rise = (T0 - H0 / 360 + 1) % 1;
-
-  const formatTime = (fraction: number): string => {
-    const totalMin = Math.round(fraction * 1440);
-    const h = Math.floor(totalMin / 60) % 24;
-    const m = totalMin % 60;
-    return `${h.toString().padStart(2, "0")}:${m.toString().padStart(2, "0")}`;
+  const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0).getTime();
+  const formatMs = (ms: number): string => {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
   };
 
-  return {
-    moonrise: formatTime(rise),
-    moonset: formatTime(transit),
-  };
+  let moonrise: string | undefined;
+  let moonset: string | undefined;
+  let prev = moonAltitude(startOfDay, lat, lon) - MOON_HORIZON;
+
+  for (let h = 1; h <= 24; h++) {
+    const curr = moonAltitude(startOfDay + h * 3600000, lat, lon) - MOON_HORIZON;
+    if (prev < 0 && curr >= 0 && !moonrise) {
+      const frac = -prev / (curr - prev);
+      moonrise = formatMs(startOfDay + (h - 1 + frac) * 3600000);
+    } else if (prev > 0 && curr <= 0 && !moonset) {
+      const frac = prev / (prev - curr);
+      moonset = formatMs(startOfDay + (h - 1 + frac) * 3600000);
+    }
+    prev = curr;
+  }
+
+  return { moonrise, moonset };
 }
