@@ -108,7 +108,7 @@ export function WeatherMap() {
         color: "#fff",
         weight: 2,
         fillOpacity: 0.9,
-      }).bindPopup(city.name).addTo(cityMarkersRef.current);
+      }).bindPopup(Object.assign(document.createElement("span"), { textContent: city.name })).addTo(cityMarkersRef.current);
     });
   }, [activeCity]);
 
