@@ -3,8 +3,8 @@
 @custom-variant dark (&:is(.dark, .dark *));
 
 @theme {
-  --font-sans: "Hanken Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque", "Hanken Grotesk", sans-serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", sans-serif;
 }
 
 /* Rediseño editorial: una superficie plana, tinta oscura y tarjetas sólidas. */
