@@ -1,4 +1,4 @@
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./
@@ -9,11 +9,6 @@ RUN npm ci
 
 COPY shared/ ./shared/
 COPY web/ ./web/
-
-ARG VITE_OWM_API_KEY=""
-ARG VITE_AEMET_API_KEY=""
-ENV VITE_OWM_API_KEY=$VITE_OWM_API_KEY
-ENV VITE_AEMET_API_KEY=$VITE_AEMET_API_KEY
 
 RUN npm run build -w web
 
