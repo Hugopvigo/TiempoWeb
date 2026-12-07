@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getMarineWeather } from "@shared/services/openmeteo";
 import type { MarineData } from "@shared/types/weather";
+import { currentHourIndex } from "@shared/utils/time";
 
 export function useTides(lat: number, lon: number, isCoastal: boolean) {
   return useQuery<MarineData>({
@@ -18,9 +19,7 @@ export function useCurrentSeaCondition(lat: number, lon: number, isCoastal: bool
 
   const seaCondition = (() => {
     if (!data) return null;
-    const now = new Date();
-    const currentHour = now.getHours();
-    const idx = Math.min(currentHour, data.hourly.waveHeight.length - 1);
+    const idx = currentHourIndex(data.hourly.time, data.timezone);
     const waveHeight = data.hourly.waveHeight[idx];
     const waveDirection = data.hourly.waveDirection[idx];
     const wavePeriod = data.hourly.wavePeriod[idx];
@@ -45,8 +44,7 @@ export function useTideDirection(lat: number, lon: number, isCoastal: boolean) {
 
   const direction = (() => {
     if (!data || data.hourly.seaLevelHeight.length < 2) return null;
-    const now = new Date();
-    const idx = Math.min(now.getHours(), data.hourly.seaLevelHeight.length - 1);
+    const idx = currentHourIndex(data.hourly.time, data.timezone);
     const current = data.hourly.seaLevelHeight[idx];
     const next = data.hourly.seaLevelHeight[Math.min(idx + 1, data.hourly.seaLevelHeight.length - 1)];
     const diff = next - current;

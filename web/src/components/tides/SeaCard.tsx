@@ -1,5 +1,6 @@
 import type { MarineData } from "@shared/types/weather";
 import { Link } from "react-router";
+import { currentHourIndex } from "@shared/utils/time";
 
 interface SeaCardProps {
   marine: MarineData;
@@ -30,7 +31,7 @@ export function SeaCard({ marine, cityName }: SeaCardProps) {
   }, "");
   const area = `${curve} L ${W} ${H} L 0 ${H} Z`;
 
-  const nowIdx = Math.min(Math.max(new Date().getHours(), 0), times.length - 1);
+  const nowIdx = Math.min(currentHourIndex(marine.hourly.time, marine.timezone), times.length - 1);
   const rising = levels[Math.min(nowIdx + 1, levels.length - 1)] >= levels[nowIdx];
 
   const tide = (type: "high" | "low") => {
@@ -47,7 +48,7 @@ export function SeaCard({ marine, cityName }: SeaCardProps) {
   const high = tide("high");
   const low = tide("low");
 
-  const waveIdx = Math.min(new Date().getHours(), marine.hourly.waveHeight.length - 1);
+  const waveIdx = currentHourIndex(marine.hourly.time, marine.timezone);
   const wave = marine.hourly.waveHeight[waveIdx];
   const period = marine.hourly.wavePeriod[waveIdx];
   const dirDeg = marine.hourly.waveDirection[waveIdx];

@@ -48,7 +48,8 @@ export function generateAlerts(weather: WeatherData): WeatherAlert[] {
   const today = weather.daily[0];
   if (!today) return alerts;
 
-  const dateStr = new Date().toISOString().slice(0, 10);
+  // Fecha local de la ciudad (toISOString es UTC: de 00 a 02 h daba el día anterior).
+  const dateStr = today.date;
   const next24 = weather.hourly.slice(0, 24);
   const push = (type: WeatherAlert["type"], severity: Severity | null, detail: string) => {
     if (severity) alerts.push(makeAlert(type, severity, detail, weather, dateStr));

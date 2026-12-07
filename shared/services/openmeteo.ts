@@ -170,6 +170,7 @@ export async function searchCities(query: string, signal?: AbortSignal) {
 
 interface MarineApiResponse {
   latitude: number;
+  timezone: string;
   longitude: number;
   hourly: {
     time: string[];
@@ -202,6 +203,7 @@ export async function getMarineWeather(lat: number, lon: number): Promise<Marine
   const data: MarineApiResponse = await res.json();
 
   return {
+    timezone: data.timezone,
     hourly: {
       time: data.hourly.time,
       waveHeight: data.hourly.wave_height,

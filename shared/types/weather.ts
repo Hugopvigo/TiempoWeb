@@ -71,6 +71,8 @@ export interface TideForecast {
 }
 
 export interface MarineData {
+  /** Zona IANA de la ciudad (la de `hourly.time`). */
+  timezone: string;
   hourly: {
     time: string[];
     waveHeight: number[];

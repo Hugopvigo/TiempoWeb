@@ -8,3 +8,4 @@ export * from "./services/weatherLayers";
 export * from "./services/alerts";
 export * from "./utils/lunar";
 export * from "./utils/coastal";
+export * from "./utils/time";
